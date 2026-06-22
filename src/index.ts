@@ -2,7 +2,8 @@ import type { EnvSchema, InferEnv, DefineEnvOptions } from './types.js';
 import { validateEnv } from './validate.js';
 import { formatResults } from './format.js';
 
-export type { EnvSchema, InferEnv, DefineEnvOptions } from './types.js';
+export type { EnvSchema, InferEnv, DefineEnvOptions, MaskSecrets } from './types.js';
+export { isSecretKey } from './format.js';
 
 export function defineEnv<T extends EnvSchema>(
   schema: T,
@@ -14,7 +15,7 @@ export function defineEnv<T extends EnvSchema>(
   const { success, values, results } = validateEnv(schema, source);
 
   if (!success) {
-    const message = formatResults(results);
+    const message = formatResults(results, { maskSecrets: options?.maskSecrets });
 
     if (typeof onError === 'function') {
       const errors = results

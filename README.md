@@ -4,8 +4,8 @@
 
 Zero boilerplate. Smart coercion. Beautiful error messages.
 
-[![npm version](https://img.shields.io/npm/v/env-typecheck)](https://www.npmjs.com/package/env-typecheck)
-[![license](https://img.shields.io/npm/l/env-typecheck)](https://github.com/steima/env-typecheck/blob/main/LICENSE)
+[![npm version](https://img.shields.io/npm/v/@steima/env-typecheck)](https://www.npmjs.com/package/@steima/env-typecheck)
+[![license](https://img.shields.io/npm/l/@steima/env-typecheck)](https://github.com/steima/env-typecheck/blob/main/LICENSE)
 
 ---
 
@@ -23,7 +23,7 @@ const dbUrl = process.env.DATABASE_URL; // undefined in production?
 ## The Solution
 
 ```typescript
-import { defineEnv } from 'env-typecheck';
+import { defineEnv } from '@steima/env-typecheck';
 import { z } from 'zod';
 
 export const env = defineEnv({
@@ -70,10 +70,40 @@ When validation fails, you get this:
 
 Every variable. At a glance. Copy-paste ready.
 
+### Secrets are masked
+
+The failure report runs at startup and may end up in retained logs, so values
+for secret-looking keys are **masked by default** — only their length is shown,
+never their content:
+
+```
+║  SLACK_TOKEN    ✓ ******** (masked, 23 chars)    ║
+║  JWT_SECRET     ✗ Too small                       ║
+║                   Received: **** (masked, 3 chars)║
+║  NODE_ENV       ✓ "production"                     ║
+```
+
+A key is treated as secret if it has a `SECRET`, `TOKEN`, `KEY`, `PASSWORD`,
+`PASSWD`, `PWD`, `PASSPHRASE`, `CREDENTIAL`, `PRIVATE`, `AUTH`, `SIGNATURE`,
+`SIGNING`, `SALT`, or `DSN` segment (e.g. `API_KEY`, `SLACK_SIGNING_SECRET`,
+`DB_PASSWORD`). Control this with the `maskSecrets` option:
+
+```typescript
+defineEnv(schema, {
+  maskSecrets: true,                          // default — built-in heuristic
+  // maskSecrets: false,                       // echo every value in full
+  // maskSecrets: (key) => key.startsWith('X_'), // custom predicate
+});
+```
+
+> Note: a custom `onError(errors)` handler receives the **raw** `received`
+> values so you can do your own redaction/logging — masking only applies to the
+> built-in report.
+
 ## Installation
 
 ```bash
-npm install env-typecheck zod
+npm install @steima/env-typecheck zod
 ```
 
 ## Why not X?
@@ -162,6 +192,10 @@ RETRY_DELAY=         # Optional, number
     - `'throw'` (default) — Throws an error with the formatted message
     - `'exit'` — Prints the error and calls `process.exit(1)`
     - `(errors) => void` — Custom error handler
+  - **`maskSecrets`** — Mask secret-looking values in the failure report. Default: `true`
+    - `true` — mask values whose key matches the built-in secret heuristic
+    - `false` — echo every value in full
+    - `(key: string) => boolean` — custom predicate selecting which keys to mask
 
 #### Returns
 

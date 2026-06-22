@@ -1,6 +1,6 @@
 {
-  "name": "env-typecheck",
-  "version": "0.1.0",
+  "name": "@steima/env-typecheck",
+  "version": "0.1.1",
   "description": "Type-safe environment variable validation with Zod. Zero boilerplate, smart coercion, beautiful error messages.",
   "keywords": [
     "env",
